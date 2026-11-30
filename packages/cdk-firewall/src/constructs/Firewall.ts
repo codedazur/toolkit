@@ -1,11 +1,6 @@
-import { Duration, Names, Stack, Token } from "aws-cdk-lib";
-import { StringParameter } from "aws-cdk-lib/aws-ssm";
+import { importAcrossRegions } from "@codedazur/cdk-essentials";
+import { Duration, Names, Stack } from "aws-cdk-lib";
 import { CfnLoggingConfiguration, CfnWebACL } from "aws-cdk-lib/aws-wafv2";
-import {
-  AwsCustomResource,
-  AwsCustomResourcePolicy,
-  PhysicalResourceId,
-} from "aws-cdk-lib/custom-resources";
 import { Construct, IConstruct } from "constructs";
 import { FirewallLogging } from "./FirewallLogging";
 
@@ -290,92 +285,32 @@ export class Firewall extends Construct implements IFirewall {
 
   /**
    * Returns the firewall for use in the stack of the given scope. If that
-   * stack is in another region, it reads the ARN of the web ACL from an SSM
-   * parameter next to the firewall, with a custom resource in the stack of the
-   * given scope. That stack then depends on the stack of the firewall.
+   * stack is in another region, it imports the ARN of the web ACL with
+   * `importAcrossRegions` from `@codedazur/cdk-essentials`, which reads it
+   * from an SSM parameter next to the firewall on every deploy. That stack
+   * then depends on the stack of the firewall.
    *
    * Unlike `crossRegionReferences`, this doesn't deploy Lambda functions in
    * `us-east-1`, which some organizations' policies don't allow.
    */
   public importInto(scope: Construct): IFirewall {
-    const stack = Stack.of(scope);
-    const firewallStack = Stack.of(this);
+    const webAclArn = importAcrossRegions(scope, {
+      source: this,
+      name: "WebAclArn",
+      value: this.webAclArn,
+    });
 
-    if (
-      Token.isUnresolved(stack.region) ||
-      Token.isUnresolved(firewallStack.region) ||
-      stack.region === firewallStack.region
-    ) {
+    if (webAclArn === this.webAclArn) {
       return this;
     }
 
+    const stack = Stack.of(scope);
     const id = `${Names.uniqueId(this)}Import`;
-    const existing = stack.node.tryFindChild(id);
 
-    if (existing) {
-      return (existing as Construct).node.findChild("Firewall") as IFirewall;
-    }
-
-    stack.addDependency(firewallStack);
-
-    // The import belongs to the importing stack, once per firewall.
-    const container = new Construct(stack, id);
-    this.createWebAclArnParameter();
-
-    /**
-     * The name is used as a plain string rather than through the parameter,
-     * whose name is a token that can't be sliced for the ARN.
-     */
-    const parameterName = this.webAclArnParameterName;
-
-    const webAclArn = new AwsCustomResource(container, "WebAclArn", {
-      onUpdate: {
-        service: "SSM",
-        action: "getParameter",
-        parameters: { Name: parameterName },
-        region: firewallStack.region,
-        /**
-         * A new ID on every deploy makes CloudFormation read the parameter
-         * again, so the stack picks up a new ARN if the web ACL is replaced.
-         */
-        physicalResourceId: PhysicalResourceId.of(Date.now().toString()),
-      },
-      installLatestAwsSdk: false,
-      policy: AwsCustomResourcePolicy.fromSdkCalls({
-        resources: [
-          firewallStack.formatArn({
-            service: "ssm",
-            resource: "parameter",
-            resourceName: parameterName.slice(1),
-          }),
-        ],
-      }),
-    }).getResponseField("Parameter.Value");
-
-    return Firewall.fromWebAclArn(container, "Firewall", webAclArn);
-  }
-
-  /**
-   * The name of the SSM parameter that other regions read the ARN of the web
-   * ACL from.
-   */
-  protected get webAclArnParameterName(): string {
-    return `/cdk-firewall/${Names.uniqueId(this)}/web-acl-arn`;
-  }
-
-  /**
-   * Creates the SSM parameter that other regions read the ARN of the web ACL
-   * from, once a stack in another region imports the firewall.
-   */
-  protected createWebAclArnParameter(): void {
-    if (this.node.tryFindChild("WebAclArnParameter")) {
-      return;
-    }
-
-    new StringParameter(this, "WebAclArnParameter", {
-      parameterName: this.webAclArnParameterName,
-      stringValue: this.webAclArn,
-    });
+    return (
+      (stack.node.tryFindChild(id) as IFirewall | undefined) ??
+      Firewall.fromWebAclArn(stack, id, webAclArn)
+    );
   }
 
   protected get mode(): FirewallMode {

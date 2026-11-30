@@ -412,7 +412,7 @@ describe("Firewall", () => {
       const edgeTemplate = Template.fromStack(edge);
       edgeTemplate.resourceCountIs("AWS::Lambda::Function", 0);
       edgeTemplate.hasResourceProperties("AWS::SSM::Parameter", {
-        Name: Match.stringLikeRegexp("^/cdk-firewall/.+/web-acl-arn$"),
+        Name: Match.stringLikeRegexp("^/cdk-essentials/.+/WebAclArn$"),
         Value: { "Fn::GetAtt": [Match.stringLikeRegexp("WebAcl"), "Arn"] },
       });
 

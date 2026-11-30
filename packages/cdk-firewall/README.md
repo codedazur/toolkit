@@ -36,11 +36,11 @@ new DockerCluster(site, "DockerCluster", {
 });
 ```
 
-The distribution imports the firewall into its own region with `firewall.importInto(this)`. The firewall then stores its ARN in an SSM parameter in `us-east-1`, which a custom resource in the stack of your application reads on every deploy. The stack of your application depends on the `us-east-1` stack, so deploying it deploys the firewall first. The account must be [bootstrapped](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping.html) in `us-east-1` as well.
+The distribution imports the firewall into its own region with `firewall.importInto(this)`, which uses `importAcrossRegions` from [cdk-essentials](https://github.com/codedazur/toolkit/tree/main/packages/cdk-essentials). The firewall then stores its ARN in an SSM parameter in `us-east-1`, which a custom resource in the stack of your application reads on every deploy. The stack of your application depends on the `us-east-1` stack, so deploying it deploys the firewall first. The account must be [bootstrapped](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping.html) in `us-east-1` as well.
 
 Call `importInto` yourself to use the firewall with a distribution that isn't a `SiteDistribution`. If the scope is in the same region as the firewall, it returns the firewall itself.
 
-Unlike CDK's `crossRegionReferences`, this deploys no Lambda functions in `us-east-1`, which some organizations' policies don't allow. CloudFront certificates must also be in `us-east-1`, but passing one to another region still needs `crossRegionReferences` on both stacks.
+Unlike CDK's `crossRegionReferences`, this deploys no Lambda functions in `us-east-1`, which some organizations' policies don't allow. CloudFront certificates must also be in `us-east-1`, and a `SiteDistribution` imports those the same way.
 
 ## Existing Web ACLs
 

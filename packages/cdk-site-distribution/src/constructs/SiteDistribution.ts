@@ -1,4 +1,5 @@
 import { CacheInvalidator } from "@codedazur/cdk-cache-invalidator";
+import { importAcrossRegions } from "@codedazur/cdk-essentials";
 import { IFirewall } from "@codedazur/cdk-firewall";
 import { revalueObject } from "@codedazur/essentials";
 import { CfnOutput } from "aws-cdk-lib";
@@ -116,7 +117,14 @@ export interface SiteDistributionProps extends BehaviorProps {
   readonly domain?: string | string[];
 
   /**
-   * The certificate to use for the distribution.
+   * The certificate to use for the distribution, which must cover all of its
+   * domains.
+   *
+   * Certificates for CloudFront must be created in `us-east-1`, so if this
+   * stack is in another region, create the certificate in a separate
+   * `us-east-1` stack. The distribution then imports it with
+   * `importAcrossRegions` from `@codedazur/cdk-essentials`, which reads its ARN
+   * from an SSM parameter with a custom resource in this stack.
    */
   readonly certificate?: ICertificate;
 
@@ -209,7 +217,7 @@ export class SiteDistribution extends Construct {
 
   protected createCertificate() {
     if (this.props.certificate) {
-      return this.props.certificate;
+      return this.importCertificate(this.props.certificate);
     }
 
     const [primaryDomain, ...alternateDomains] = this.domains;
@@ -235,6 +243,28 @@ export class SiteDistribution extends Construct {
     });
 
     return certificate;
+  }
+
+  /**
+   * Returns the certificate for use in this stack, importing it if it is in a
+   * stack in another region.
+   */
+  protected importCertificate(certificate: ICertificate): ICertificate {
+    const certificateArn = importAcrossRegions(this, {
+      source: certificate,
+      name: "CertificateArn",
+      value: certificate.certificateArn,
+    });
+
+    if (certificateArn === certificate.certificateArn) {
+      return certificate;
+    }
+
+    return Certificate.fromCertificateArn(
+      this,
+      "ImportedCertificate",
+      certificateArn,
+    );
   }
 
   protected createPasswordSecret() {

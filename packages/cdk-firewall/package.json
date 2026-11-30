@@ -25,6 +25,9 @@
     "aws-cdk-lib": ">=2",
     "constructs": ">=10"
   },
+  "dependencies": {
+    "@codedazur/cdk-essentials": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "^25.9.9",
     "aws-cdk-lib": "^2.277.0",

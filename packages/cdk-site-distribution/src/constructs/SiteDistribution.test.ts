@@ -1,5 +1,6 @@
 import { Firewall } from "@codedazur/cdk-firewall";
 import { App, Stack } from "aws-cdk-lib";
+import { Certificate } from "aws-cdk-lib/aws-certificatemanager";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { HttpOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import { describe, expect, it } from "vitest";
@@ -110,6 +111,107 @@ describe("SiteDistribution", () => {
       template.resourceCountIs("AWS::WAFv2::WebACL", 0);
       template.hasResourceProperties("AWS::CloudFront::Distribution", {
         DistributionConfig: Match.objectLike({ WebACLId: webAclArn }),
+      });
+    });
+  });
+
+  describe("certificate", () => {
+    it("uses a certificate from the same stack as is", () => {
+      const stack = new Stack(new App(), "Test", {
+        env: { account, region: "us-east-1" },
+      });
+
+      new SiteDistribution(stack, "SiteDistribution", {
+        origin: new HttpOrigin("example.com"),
+        invalidateCache: false,
+        domain: "example.com",
+        certificate: new Certificate(stack, "Certificate", {
+          domainName: "example.com",
+        }),
+      });
+
+      const template = Template.fromStack(stack);
+      template.resourceCountIs("Custom::AWS", 0);
+      template.hasResourceProperties("AWS::CloudFront::Distribution", {
+        DistributionConfig: Match.objectLike({
+          ViewerCertificate: Match.objectLike({
+            AcmCertificateArn: { Ref: Match.stringLikeRegexp("Certificate") },
+          }),
+        }),
+      });
+    });
+
+    it("imports a certificate from a us-east-1 stack into a stack in another region", () => {
+      const app = new App();
+
+      const edge = new Stack(app, "Edge", {
+        env: { account, region: "us-east-1" },
+      });
+
+      const stack = new Stack(app, "Site", {
+        env: { account, region: "eu-central-1" },
+      });
+
+      new SiteDistribution(stack, "SiteDistribution", {
+        origin: new HttpOrigin("example.com"),
+        invalidateCache: false,
+        domain: "example.com",
+        certificate: new Certificate(edge, "Certificate", {
+          domainName: "example.com",
+        }),
+      });
+
+      const edgeTemplate = Template.fromStack(edge);
+      edgeTemplate.resourceCountIs("AWS::Lambda::Function", 0);
+      edgeTemplate.hasResourceProperties("AWS::SSM::Parameter", {
+        Value: { Ref: Match.stringLikeRegexp("Certificate") },
+      });
+
+      const template = Template.fromStack(stack);
+      template.resourceCountIs("Custom::AWS", 1);
+      template.hasResourceProperties("AWS::CloudFront::Distribution", {
+        DistributionConfig: Match.objectLike({
+          ViewerCertificate: Match.objectLike({
+            AcmCertificateArn: {
+              "Fn::GetAtt": [
+                Match.stringLikeRegexp("Import"),
+                "Parameter.Value",
+              ],
+            },
+          }),
+        }),
+      });
+
+      expect(stack.dependencies).toContain(edge);
+    });
+
+    it("uses an imported certificate in the same stack as is", () => {
+      const stack = new Stack(new App(), "Test", {
+        env: { account, region: "eu-central-1" },
+      });
+
+      const certificateArn =
+        "arn:aws:acm:us-east-1:123456789012:certificate/example";
+
+      new SiteDistribution(stack, "SiteDistribution", {
+        origin: new HttpOrigin("example.com"),
+        invalidateCache: false,
+        domain: "example.com",
+        certificate: Certificate.fromCertificateArn(
+          stack,
+          "Certificate",
+          certificateArn,
+        ),
+      });
+
+      const template = Template.fromStack(stack);
+      template.resourceCountIs("Custom::AWS", 0);
+      template.hasResourceProperties("AWS::CloudFront::Distribution", {
+        DistributionConfig: Match.objectLike({
+          ViewerCertificate: Match.objectLike({
+            AcmCertificateArn: certificateArn,
+          }),
+        }),
       });
     });
   });
