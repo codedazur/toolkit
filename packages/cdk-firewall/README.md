@@ -113,6 +113,14 @@ new Firewall(this, "Firewall", {
 
 WAF processes the IP address of every visitor to apply its rules, but by default, the only request data it stores are **sampled requests**: a sample of recent requests per rule, including their IP addresses and headers, which AWS keeps for 3 hours and shows in the WAF console. CloudWatch metrics per rule contain no personal data.
 
+Sampled requests are stored in the region of the firewall, which is `us-east-1`. If that isn't acceptable, turn them off and use [logging to S3](#s3) in another region instead. Custom rules with their own `visibilityConfig` keep their own setting.
+
+```ts
+new Firewall(this, "Firewall", {
+  sampledRequests: false,
+});
+```
+
 Logging of blocked and counted requests is opt-in. Logs are useful to analyze attacks or false positives after the fact, but they contain personal data, so you must choose how long they are kept, and where.
 
 ### S3

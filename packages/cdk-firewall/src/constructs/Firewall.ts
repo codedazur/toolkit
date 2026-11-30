@@ -180,6 +180,18 @@ export interface FirewallProps {
    * @default - No logging.
    */
   readonly logging?: FirewallLogging;
+
+  /**
+   * Whether WAF keeps a sample of recent requests per rule, which you can
+   * inspect in the WAF console for 3 hours. Sampled requests contain the IP
+   * addresses and headers of visitors, and are stored in the region of the
+   * firewall, which is `us-east-1`. Turn them off if that isn't acceptable,
+   * and use logging to a bucket in another region instead.
+   *
+   * This doesn't apply to custom rules with their own `visibilityConfig`.
+   * @default true
+   */
+  readonly sampledRequests?: boolean;
 }
 
 /**
@@ -494,7 +506,7 @@ export class Firewall extends Construct implements IFirewall {
   ): CfnWebACL.VisibilityConfigProperty {
     return {
       cloudWatchMetricsEnabled: true,
-      sampledRequestsEnabled: true,
+      sampledRequestsEnabled: this.props.sampledRequests ?? true,
       metricName: metricName.replace(/[^\w-]/g, "_"),
     };
   }
