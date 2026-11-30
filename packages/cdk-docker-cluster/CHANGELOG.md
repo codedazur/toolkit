@@ -1,5 +1,12 @@
 # @codedazur/cdk-docker-cluster
 
+## 2.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`638714a`](https://github.com/codedazur/toolkit/commit/638714ad88b83755cf9ea14e766e6a12c2567f27)]:
+  - @codedazur/cdk-site-distribution@2.3.0
+
 ## 2.3.4
 
 ### Patch Changes

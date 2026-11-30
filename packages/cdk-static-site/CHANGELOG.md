@@ -1,5 +1,12 @@
 # @codedazur/cdk-static-site
 
+## 4.1.6
+
+### Patch Changes
+
+- Updated dependencies [[`638714a`](https://github.com/codedazur/toolkit/commit/638714ad88b83755cf9ea14e766e6a12c2567f27)]:
+  - @codedazur/cdk-site-distribution@2.3.0
+
 ## 4.1.5
 
 ### Patch Changes
