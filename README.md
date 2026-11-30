@@ -32,6 +32,7 @@ pnpm run check:packages
 - `cdk-bastion-host` A jump server to provide an SSH tunnel to a private server.
 - `cdk-cache-invalidator` A step function that invalidates a CloudFront distribution's cache.
 - `cdk-docker-cluster` A scalable cluster of docker containers.
+- `cdk-essentials` Utilities for AWS CDK, such as importing values across regions.
 - `cdk-firewall` An AWS WAF web ACL with sensible defaults for CloudFront distributions.
 - `cdk-mailer` A leaky-bucket queue for sending emails at a configured rate.
 - `cdk-next-app` An AWS Amplify application pre-configured for Next.js.

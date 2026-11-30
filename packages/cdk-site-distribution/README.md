@@ -15,6 +15,35 @@ A firewall for CloudFront must be created in `us-east-1`. If your stack is in an
 
 To use an existing web ACL instead, import it with `Firewall.fromWebAclArn`. See [Existing Web ACLs](https://github.com/codedazur/toolkit/tree/main/packages/cdk-firewall#existing-web-acls).
 
+## Certificate
+
+A certificate for CloudFront must be created in `us-east-1`. If your stack is in another region, create the certificate in a separate `us-east-1` stack and pass it to the distribution.
+
+```ts
+const edge = new Stack(app, "Edge", {
+  env: { account, region: "us-east-1" },
+});
+
+const certificate = new Certificate(edge, "Certificate", {
+  domainName: "example.com",
+  validation: CertificateValidation.fromDns(),
+});
+
+const site = new Stack(app, "Site", {
+  env: { account, region: "eu-central-1" },
+});
+
+new SiteDistribution(site, "SiteDistribution", {
+  // ...
+  domain: "example.com",
+  certificate,
+});
+```
+
+The distribution imports the certificate with `importAcrossRegions` from [cdk-essentials](https://github.com/codedazur/toolkit/tree/main/packages/cdk-essentials), which deploys no Lambda functions in `us-east-1`, unlike CDK's `crossRegionReferences`.
+
+Without a hosted zone, CloudFormation waits until the certificate is validated, so the deploy of the `us-east-1` stack only completes once you have added the CNAME records from its stack events to your DNS.
+
 ## Migration Guide
 
 ### Migrating from `v0` to `v1`

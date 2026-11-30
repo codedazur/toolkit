@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@codedazur/cdk-cache-invalidator": "workspace:*",
+    "@codedazur/cdk-essentials": "workspace:*",
     "@codedazur/cdk-firewall": "workspace:*",
     "@codedazur/essentials": "workspace:^"
   },
