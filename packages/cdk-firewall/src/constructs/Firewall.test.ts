@@ -73,6 +73,49 @@ describe("Firewall", () => {
     template.resourceCountIs("AWS::Logs::LogGroup", 0);
   });
 
+  function sampledRequests(template: Template) {
+    const [webAcl] = Object.values(
+      template.findResources("AWS::WAFv2::WebACL"),
+    ) as {
+      Properties: {
+        VisibilityConfig: { SampledRequestsEnabled: boolean };
+        Rules: { VisibilityConfig: { SampledRequestsEnabled: boolean } }[];
+      };
+    }[];
+
+    return [
+      webAcl.Properties.VisibilityConfig,
+      ...webAcl.Properties.Rules.map((rule) => rule.VisibilityConfig),
+    ].map((config) => config.SampledRequestsEnabled);
+  }
+
+  it("keeps sampled requests by default", () => {
+    expect(sampledRequests(synthesize())).toSatisfy((values: boolean[]) =>
+      values.every((value) => value === true),
+    );
+  });
+
+  it("turns off sampled requests for the web ACL and every rule", () => {
+    const values = sampledRequests(
+      synthesize({
+        sampledRequests: false,
+        rateLimit: { limit: 1000 },
+        rules: [
+          {
+            name: "BlockCountries",
+            action: { block: {} },
+            statement: { geoMatchStatement: { countryCodes: ["XX"] } },
+          },
+        ],
+      }),
+    );
+
+    expect(values).toHaveLength(8);
+    expect(values).toSatisfy((values: boolean[]) =>
+      values.every((value) => value === false),
+    );
+  });
+
   it("masks the authorization and cookie headers", () => {
     synthesize().hasResourceProperties("AWS::WAFv2::WebACL", {
       DataProtectionConfig: {
