@@ -1,5 +1,11 @@
 # @codedazur/cdk-firewall
 
+## 2.3.0
+
+### Minor Changes
+
+- [#342](https://github.com/codedazur/toolkit/pull/342) [`483f360`](https://github.com/codedazur/toolkit/commit/483f360a05de0c5a4e96104327ba476c39bf62e3) Thanks [@thijsdaniels](https://github.com/thijsdaniels)! - Add a `sampledRequests` prop to turn off sampled requests for the web ACL and its rules, so no request data is stored in `us-east-1`. They stay on by default.
+
 ## 2.2.2
 
 ### Patch Changes

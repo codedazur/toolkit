@@ -1,5 +1,12 @@
 # @codedazur/cdk-site-distribution
 
+## 2.3.1
+
+### Patch Changes
+
+- Updated dependencies [[`483f360`](https://github.com/codedazur/toolkit/commit/483f360a05de0c5a4e96104327ba476c39bf62e3)]:
+  - @codedazur/cdk-firewall@2.3.0
+
 ## 2.3.0
 
 ### Minor Changes

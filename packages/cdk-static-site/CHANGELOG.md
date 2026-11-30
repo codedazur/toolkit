@@ -1,5 +1,12 @@
 # @codedazur/cdk-static-site
 
+## 4.1.7
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @codedazur/cdk-site-distribution@2.3.1
+
 ## 4.1.6
 
 ### Patch Changes
