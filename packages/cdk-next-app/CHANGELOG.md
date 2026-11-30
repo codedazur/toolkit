@@ -1,5 +1,12 @@
 # @codedazur/cdk-next-app
 
+## 2.1.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @codedazur/cdk-docker-cluster@2.3.5
+
 ## 2.1.4
 
 ### Patch Changes

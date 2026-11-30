@@ -1,5 +1,17 @@
 # @codedazur/cdk-site-distribution
 
+## 2.3.0
+
+### Minor Changes
+
+- [#340](https://github.com/codedazur/toolkit/pull/340) [`638714a`](https://github.com/codedazur/toolkit/commit/638714ad88b83755cf9ea14e766e6a12c2567f27) Thanks [@thijsdaniels](https://github.com/thijsdaniels)! - Import a `certificate` from a stack in another region, such as `us-east-1`, with `importAcrossRegions` from `@codedazur/cdk-essentials`, so the distribution can use it without `crossRegionReferences`.
+
+### Patch Changes
+
+- Updated dependencies [[`638714a`](https://github.com/codedazur/toolkit/commit/638714ad88b83755cf9ea14e766e6a12c2567f27), [`638714a`](https://github.com/codedazur/toolkit/commit/638714ad88b83755cf9ea14e766e6a12c2567f27)]:
+  - @codedazur/cdk-essentials@0.1.0
+  - @codedazur/cdk-firewall@2.2.2
+
 ## 2.2.1
 
 ### Patch Changes

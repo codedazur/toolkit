@@ -1,5 +1,14 @@
 # @codedazur/cdk-firewall
 
+## 2.2.2
+
+### Patch Changes
+
+- [#340](https://github.com/codedazur/toolkit/pull/340) [`638714a`](https://github.com/codedazur/toolkit/commit/638714ad88b83755cf9ea14e766e6a12c2567f27) Thanks [@thijsdaniels](https://github.com/thijsdaniels)! - `importInto` now uses `importAcrossRegions` from `@codedazur/cdk-essentials`. The SSM parameter is renamed from `/cdk-firewall/<id>/web-acl-arn` to `/cdk-essentials/<id>/WebAclArn`, so the next deploy replaces the parameter and the custom resource that reads it. The web ACL and its associations don't change.
+
+- Updated dependencies [[`638714a`](https://github.com/codedazur/toolkit/commit/638714ad88b83755cf9ea14e766e6a12c2567f27)]:
+  - @codedazur/cdk-essentials@0.1.0
+
 ## 2.2.1
 
 ### Patch Changes
